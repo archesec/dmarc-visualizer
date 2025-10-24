@@ -1,6 +1,7 @@
 version: '3.5'
 services:
   parsedmarc:
+    image: 951642071550.dkr.ecr.us-east-1.amazonaws.com/dmarc/parsedmarc:latest
     build: ./parsedmarc/
     volumes:
       - ./files:/input:ro
@@ -9,15 +10,17 @@ services:
     depends_on:
       - elasticsearch
     restart: on-failure
+    network_mode: service:elasticsearch
 
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.5
+    image: public.ecr.aws/elastic/elasticsearch:7.17.5
     environment:
       - discovery.type=single-node
     volumes:
       - ./elastic_data:/usr/share/elasticsearch/data
 
   grafana:
+    image: 951642071550.dkr.ecr.us-east-1.amazonaws.com/dmarc/grafana:latest
     build: ./grafana/
     ports:
       - 3000:3000
@@ -25,3 +28,4 @@ services:
     environment:
       GF_INSTALL_PLUGINS: grafana-piechart-panel,grafana-worldmap-panel
       GF_AUTH_ANONYMOUS_ENABLED: 'true'
+    network_mode: service:elasticsearch
